@@ -1,3 +1,20 @@
+// 关系端点使用教材词语；共同成分和语素义留作关系说明。
+function connectSameWords(graph,word,peer,basis){
+ if(word===peer||!wordIndex.has(word)||!wordIndex.has(peer))return;
+ const id='w:'+peer;
+ if(!graph._sameNodes)graph._sameNodes=new Set(graph.nodes.map(n=>n.id));
+ if(!graph._samePairs)graph._samePairs=new Map(graph.edges.filter(e=>e.sameWordRelation).map(e=>[[e.source,e.target].sort().join('|'),e]));
+ if(!graph._sameNodes.has(id)){graph._sameNodes.add(id);const r=wordIndex.get(peer);graph.nodes.push({id,name:peer,wordData:r,category:0,symbolSize:24,itemStyle:{color:wordLevelColor(r)},label:{show:true,color:'#243b53'}});}
+ const pairKey=['w:'+word,id].sort().join('|');let edge=graph._samePairs.get(pairKey);
+ if(!edge){edge={source:'w:'+word,target:id,sameWordRelation:true,sameWordEvidence:[],edgeLabel:'同素',symbol:['none','none'],lineStyle:{color:'#8b69a4',width:1.5},label:{show:state.edgeLabel,formatter:'同素',color:'#51356c'}};graph.edges.push(edge);graph._samePairs.set(pairKey,edge);}
+ if(!edge.sameWordEvidence.some(b=>b.kind===basis.kind&&b.id===basis.id&&b.fromPosition===basis.fromPosition&&b.toPosition===basis.toPosition))edge.sameWordEvidence.push(basis);
+ if(basis.kind==='sense')edge.morphemeSense=basis.id;else edge.fullFormGroup=basis.id;
+ edge.edgeLabel='同素 · '+[...new Set(edge.sameWordEvidence.map(b=>b.form))].join('、');edge.lineStyle.type=edge.sameWordEvidence.some(b=>b.kind==='sense')?'solid':'dashed';
+}
+function sameWordEvidenceHtml(edge){
+ const a=edge.source.slice(2),b=edge.target.slice(2);
+ return '<h2>'+escapeHtml(a)+' — '+escapeHtml(b)+'</h2><h3>同素联系</h3>'+edge.sameWordEvidence.map(e=>'<div class="kv"><b>共同成分：'+escapeHtml(e.form)+'</b><p>'+escapeHtml(a)+'：'+escapeHtml(e.fromPosition)+'；'+escapeHtml(b)+'：'+escapeHtml(e.toPosition)+'</p>'+(e.kind==='sense'?'<p>语素义：'+escapeHtml(morSenseById.get(e.id)?.definition||'')+'</p><small>MiCLS / MorInv · '+escapeHtml(e.id)+'</small>':'<small>依据：已有共同字形词群</small>')+'</div>').join('')+'<h3>查看词语及教材用例</h3><button data-w="'+escapeHtml(a)+'">'+escapeHtml(a)+'</button> <button data-w="'+escapeHtml(b)+'">'+escapeHtml(b)+'</button>';
+}
 // 词群按共同成分与位置组织；列表、成员和小图复用同一份全量资料。
 const fullFormIndex = new Map(FULL_FORM_GROUPS.records.map(g=>[g.id,g]));
 const fullFormWordIndex = new Map();
@@ -8,7 +25,7 @@ for(const group of FULL_FORM_GROUPS.records)for(const member of group.members){
 let formKind='单字',formPage=0,formMemberPage=0,formMemberQuery='';
 const FORM_PAGE_SIZE=12,FORM_MEMBER_PAGE_SIZE=12,FORM_PREVIEW_SIZE=8;
 const expandedFormGroups=new Set(),formPreviewPages=new Map(),selectedFormWords=new Set();
-function formPositionLabel(pos){return ({词首:'前位同素',词尾:'后位同素',全部:'前位与后位'})[pos]||'前位与后位';}
+function formPositionLabel(pos){return ({词首:'前位字形成分',词尾:'后位字形成分',全部:'前位与后位'})[pos]||'前位与后位';}
 function formMembersAt(group,pos){return group.members.filter(m=>pos==='全部'?/词首|词尾/.test(m[1]):m[1].includes(pos));}
 function formMemberFrequency(members){return members.reduce((n,m)=>n+(wordIndex.get(m[0])?.[5]||0),0);}
 function sortedFormMembers(group,pos){return formMembersAt(group,pos).slice().sort((a,b)=>(wordIndex.get(b[0])?.[5]||0)-(wordIndex.get(a[0])?.[5]||0)||a[0].localeCompare(b[0],'zh'));}
@@ -60,7 +77,7 @@ bindCandPanel=function(){
  document.getElementById('formAddSelection').addEventListener('click',addSelectedFormWords);document.getElementById('formClearSelection').addEventListener('click',()=>{selectedFormWords.clear();renderCandList();if(state.fullFormFocus)showFullFormGroup();});
  document.getElementById('candList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('[data-form-catalog]'))return;const id=d.dataset.formCatalog;if(d.open){expandedFormGroups.add(id);d.querySelector('.form-group-body').innerHTML=formGroupBody(fullFormIndex.get(id));}else expandedFormGroups.delete(id);},true);
  function click(e){
-  const card=e.target.closest('[data-form-card]');if(card){window.TeacherWorkbench?.openCard(card.dataset.formCard);return;}
+  const card=e.target.closest('[data-form-card]');if(card){focusWord(card.dataset.formCard);return;}
   const step=e.target.closest('[data-form-preview-step]');if(step){const id=step.dataset.formId;formPreviewPages.set(id,(formPreviewPages.get(id)||0)+Number(step.dataset.formPreviewStep));step.closest('.form-group-body').innerHTML=formGroupBody(fullFormIndex.get(id));return;}
   const page=e.target.closest('[data-form-member-step]');if(page){formMemberPage+=Number(page.dataset.formMemberStep);render();showFullFormGroup();return;}
   if(e.target.closest('[data-form-add]')){addSelectedFormWords();return;}
@@ -76,14 +93,13 @@ buildGraph=function(width,height){
   const graph=buildBeforeFullForms(width,height);
   if(state.focus){
    const oldIds=new Set(graph.nodes.filter(n=>n.familyIndex!==undefined).map(n=>n.id));graph.nodes=graph.nodes.filter(n=>!oldIds.has(n.id));graph.edges=graph.edges.filter(e=>!oldIds.has(e.source)&&!oldIds.has(e.target));
-   if(state.lyFam&&state.lyCand)for(const group of fullFormWordIndex.get(state.focus.word)||[]){
+   if(state.lyFam&&state.lyCand&&document.getElementById('cilinView').value==='combined')for(const group of fullFormWordIndex.get(state.focus.word)||[]){
     const member=group.members.find(m=>m[0]===state.focus.word);
     for(const position of ['词首','词尾'])if(member[1].includes(position)){
-     const id='fullform:'+group.id+':'+position;
-     graph.nodes.push({id,name:group.form+' · '+(position==='词首'?'前位':'后位'),fullFormGroup:group.id,fullFormPosition:position,symbol:'circle',symbolSize:14,category:1,itemStyle:{color:'#76558e'},label:{show:true,position:'right',fontSize:13,color:'#51356c'}});
-     graph.edges.push({source:id,target:'w:'+state.focus.word,fullFormGroup:group.id,fullFormPosition:position,edgeLabel:formPositionLabel(position),lineStyle:{color:'#8b69a4',width:1.5},label:{show:true,formatter:formPositionLabel(position),fontSize:11,color:'#51356c'}});
+     for(const m of sortedFormMembers(group,'全部'))if(m[0]!==state.focus.word)connectSameWords(graph,state.focus.word,m[0],{kind:'form',id:group.id,form:group.form,fromPosition:position==='词首'?'前位':'后位',toPosition:m[1].replaceAll('词首','前位').replaceAll('词尾','后位')});
     }
    }
+   if(typeof addMorphemeWordLinks==='function')addMorphemeWordLinks(graph,state.focus.word);
   }return graph;
  }
  const g=fullFormIndex.get(state.fullFormFocus),members=currentFormMembers().slice(formMemberPage*FORM_MEMBER_PAGE_SIZE,(formMemberPage+1)*FORM_MEMBER_PAGE_SIZE);
@@ -91,7 +107,10 @@ buildGraph=function(width,height){
  members.forEach((m,i)=>{const r=wordIndex.get(m[0]),angle=-Math.PI/2+i*2*Math.PI/Math.max(1,members.length),radius=190;
  nodes.push({id:'w:'+m[0],name:m[0],wordData:r,category:0,x:cx+radius*Math.cos(angle),y:cy+radius*Math.sin(angle),symbolSize:24,fixed:true,label:{show:true,position:Math.cos(angle)<-.15?'left':'right',distance:8,fontSize:14,color:'#243b53'},itemStyle:{color:C.word}});
  edges.push({source:'fullform:'+g.id,target:'w:'+m[0],fullFormGroup:g.id,edgeLabel:formPositionLabel(state.fullFormPosition),lineStyle:{color:'#8b69a4',width:1.5},label:{show:false},emphasis:{label:{show:true,formatter:formPositionLabel(state.fullFormPosition)}}});
- });return {nodes,edges};
+ });
+ const result={nodes:nodes.filter(n=>n.wordData),edges:[]},hub=result.nodes[0];
+ if(hub)for(const n of result.nodes.slice(1))connectSameWords(result,hub.name,n.name,{kind:'form',id:g.id,form:g.form,fromPosition:(members.find(m=>m[0]===hub.name)?.[1]||'').replaceAll('词首','前位').replaceAll('词尾','后位'),toPosition:(members.find(m=>m[0]===n.name)?.[1]||'').replaceAll('词首','前位').replaceAll('词尾','后位')});
+ return result;
 };
 const focusWordBeforeFullForms=focusWord;
 focusWord=function(word,...args){state.fullFormFocus=null;const result=focusWordBeforeFullForms(word,...args);document.getElementById('formSearch').value=word;document.getElementById('formPosition').value='全部';formPage=0;renderCandList();return result;};
@@ -102,11 +121,11 @@ clearSearch=function(){const had=!!state.fullFormFocus;state.fullFormFocus=null;
 const detailBeforeFullForms=showDetail;
 showDetail=function(word,...args){
  detailBeforeFullForms(word,...args);const groups=fullFormWordIndex.get(word)||[];const entries=groups.flatMap(g=>{const member=g.members.find(m=>m[0]===word);return ['词首','词尾'].filter(pos=>member[1].includes(pos)).map(pos=>({g,pos}));});if(!entries.length)return;
- const block=document.createElement('section');block.className='relblock';block.innerHTML='<h3>同素词群</h3>'+entries.map(({g,pos})=>'<details class="form-group-card"><summary><span class="form-group-name">'+escapeHtml(g.form)+'</span><span class="form-position">'+formPositionLabel(pos)+'</span><small>'+formMembersAt(g,pos).length+'词</small></summary><div class="form-group-body">'+sortedFormMembers(g,pos).slice(0,FORM_PREVIEW_SIZE).map(formWordRow).join('')+'<button data-form-group="'+escapeHtml(g.id)+'" data-form-position="'+pos+'">查看完整成员与小图</button></div></details>').join('');document.getElementById('detailBody').appendChild(block);
+ const block=document.createElement('section');block.className='relblock';block.innerHTML='<h3>共同字形词群</h3><p class="note">按相同字形分组，不同意义的词可能同列；按语素义归组见下方“词内语素义”。复选框用于备课选词。</p>'+entries.map(({g,pos})=>'<details class="form-group-card"><summary><span class="form-group-name">'+escapeHtml(g.form)+'</span><span class="form-position">'+formPositionLabel(pos)+'</span><small>'+formMembersAt(g,pos).length+'词</small></summary><div class="form-group-body">'+sortedFormMembers(g,pos).slice(0,FORM_PREVIEW_SIZE).map(formWordRow).join('')+'<button data-form-group="'+escapeHtml(g.id)+'" data-form-position="'+pos+'">查看完整成员与小图</button></div></details>').join('');document.getElementById('detailBody').appendChild(block);
 };
 const statsBeforeFullForms=updateStats;
 updateStats=function(n,e){statsBeforeFullForms(n,e);document.getElementById('stats').insertAdjacentHTML('beforeend','<span class="stat"><b>'+FULL_FORM_GROUPS.records.length+'</b>全量成分词群</span>');};
 const initBeforeFullForms=init;
-init=function(){initBeforeFullForms();chart.on('click',event=>{if(event.dataType==='node'&&event.data.fullFormGroup)focusFullFormGroup(event.data.fullFormGroup,event.data.fullFormPosition);});};
+init=function(){initBeforeFullForms();chart.on('click',event=>{if(event.dataType==='edge'&&event.data.sameWordRelation){document.getElementById('detailBody').innerHTML=sameWordEvidenceHtml(event.data);document.getElementById('detail').classList.add('open');if(typeof inspectorTab==='function')inspectorTab('detail');return;}if(event.dataType==='node'&&event.data.fullFormGroup)focusFullFormGroup(event.data.fullFormGroup,event.data.fullFormPosition);});};
 const renderBeforeFullForms=render;
 render=function(){renderBeforeFullForms();if(state.fullFormFocus)chart.setOption({series:[{id:'vocabGraph',layout:'none',left:90,right:chart.getWidth()>850?510:90,top:90,bottom:90,animation:false}]});};

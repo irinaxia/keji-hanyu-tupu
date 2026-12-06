@@ -216,8 +216,8 @@ buildGraph = function(width,height){
     return graph;
   }
   const graph = buildGraphBeforeNineTypes(width,height);
-  if(state.focus && document.getElementById('cilinView').value === 'semantic') return graph;
-  if(!state.lyCol && !state.focus) return graph;
+  if(state.focus && ['semantic','antonym'].includes(document.getElementById('cilinView').value)) return graph;
+  if(!state.lyCol) return graph;
   const visible = new Set(graph.nodes.filter(n => n.wordData).map(n => n.wordData[0]));
   for(const record of COLLOCATION_STRUCTURES.records){
     if(!isCollocationVisible(record)) continue;
@@ -244,7 +244,7 @@ showDetail = function(word,withRel){
     + '<small>　'+escapeHtml(collocationStatusLabel(r.status))+(r.publicationStatus==='NOT_YET_FINAL_GRAPH_FACT'?' · 待正式准入':'')+'</small></div>'
   ).join('');
   if(fullRecords.length){
-    block.insertAdjacentHTML('beforeend','<h3>全量搭配记录（'+fullRecords.length+'项）</h3>'+fullRecords.slice(0,20).map(r=>'<div class="relsec"><button data-collocation="'+escapeHtml(r.id)+'">'+escapeHtml(r.type+' '+collocationTitle(r))+'</button><small> '+r.evidenceCount+'处实例</small></div>').join('')+'<button id="allWordCollocations">在左侧查看该词全部记录</button>');
+    block.insertAdjacentHTML('beforeend','<h3>全量搭配记录（'+fullRecords.length+'项）</h3>'+fullRecords.slice(0,20).map(r=>'<div class="relsec"><button data-collocation="'+escapeHtml(r.id)+'">'+escapeHtml(r.type+' '+collocationTitle(r))+'</button><small> '+r.evidenceCount+'处实例</small></div>').join('')+'<button id="allWordCollocations">查看该词全部记录</button>');
   }
   document.getElementById('detailBody').appendChild(block);
   const allButton=document.getElementById('allWordCollocations');

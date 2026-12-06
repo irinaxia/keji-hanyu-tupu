@@ -71,7 +71,7 @@ function cilinSelection(w) {
 function cilinBlock(w) {
   const entries=cilinSelection(w);
   let h='<div class="relblock cilin-source-results"><h3>近义词</h3>';
-  if(!entries.length) return h+'<p class="note">暂无可展示的近义词。</p></div>';
+  if(!entries.length)return ''; 
   h+='<p class="note">来自《同义词词林（扩展版）》的同义词段。已发现与教材义项明显不符的成员已过滤。</p>';
   for(const {peer,codes} of entries){
     const r=wordIndex.get(peer);
@@ -95,7 +95,7 @@ showDetail=function(w,withRel){
 const originalBuildGraph=buildGraph;
 buildGraph=function(width,height){
   if(!state.focus) return originalBuildGraph(width,height);
-  const w=state.focus.word, selected=cilinSelection(w);
+  const w=state.focus.word, selected=document.getElementById('cilinEnabled').checked?cilinSelection(w):[];
   const semanticOnly=document.getElementById('cilinView').value==='semantic';
   let graph={nodes:[],edges:[]};
   if(!semanticOnly){
@@ -128,6 +128,7 @@ buildGraph=function(width,height){
 const originalInit=init;
 init=function(){
   originalInit();
+  document.getElementById('cilinEnabled').addEventListener('change',()=>render());
   for(const id of ['cilinLimit','cilinView']) document.getElementById(id).addEventListener('change',()=>{
     if(state.focus){ render(); showDetail(state.focus.word,true); }
   });

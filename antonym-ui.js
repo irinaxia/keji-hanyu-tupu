@@ -46,11 +46,7 @@ function antonymEvidenceHtml(record){
 function antonymBlock(word){
   const entries=antonymSelection(word);
   let h='<div class="relblock antonym-results"><h3>反义词</h3>';
-  if(!entries.length){
-    return h+'<p class="note">'+(document.getElementById('antonymEnabled').checked
-      ? '该词暂无可展示的反义词。'
-      : '反义关系显示已关闭。')+'</p></div>';
-  }
+  if(!entries.length)return '';
   h+='<p class="note">来自ChineseAntiword公开词表。</p>';
   for(const {peer,record} of entries){
     const r=wordIndex.get(peer);

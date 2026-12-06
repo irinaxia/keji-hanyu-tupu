@@ -180,24 +180,25 @@ button:hover{border-color:var(--cyan);color:var(--cyan)}
   <div id="wordLevelLegend" class="word-level-legend" aria-label="词语节点颜色与词汇等级图例"></div>
   <div class="stats" id="stats"></div>
 </header>
+<div id="graphStartHint" style="position:fixed;left:calc(50% + 100px);top:48%;transform:translateX(-50%);z-index:2;color:#47607d;pointer-events:none;font-size:18px">输入词语，查看关系与教材用例</div>
 <div class="layout">
-  <aside><details class="relation-group"><summary>形式层 · 同素</summary>    <div class="sec">
-<label class="chk"><input type="checkbox" id="lyFam" checked><span class="sw" style="background:var(--amber)"></span>显示词群连接</label><label class="chk"><input type="checkbox" id="lyCand" checked><span class="sw" style="background:#c084fc"></span>显示共同成分</label>
+  <aside><details class="relation-group"><summary>形式层 · 共同字形</summary>    <div class="sec">
+<label class="chk"><input type="checkbox" id="lyFam" checked><span class="sw" style="background:var(--amber)"></span>图中显示形式联系</label><label class="chk" style="display:none"><input type="checkbox" id="lyCand" checked><span class="sw" style="background:#c084fc"></span>显示共同成分</label>
       <div class="cand-tabs">
         <button class="cand-tab on" id="candTabFront">单字成分</button>
         <button class="cand-tab" id="candTabBack">双字成分</button>
       </div>
-      <input id="formSearch" aria-label="检索成分或成员词" placeholder="检索成分或成员词，如电、原子" style="width:100%;padding:6px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px"><label for="formPosition" style="display:block;margin:8px 0 4px">同素位置</label><select id="formPosition" aria-label="同素位置"><option value="词首">前位同素（词首）</option><option value="词尾">后位同素（词尾）</option><option value="全部">前位与后位</option></select><p class="note" id="formSummary"></p><div class="cand-list" id="candList"></div><div class="row"><button id="formPrev">上一页</button><span id="formPageLabel"></span><button id="formNext">下一页</button></div>
-      <div class="form-selection-bar"><span id="formSelectionCount">已选 0 词</span><button id="formAddSelection" disabled>加入备课清单</button> <button id="formClearSelection" disabled>清空选择</button></div><div class="note" style="margin-top:6px">点击词语查看教学卡片；展开词群可翻页选词，单独小图仅显示本页成员。</div>
+      <input id="formSearch" aria-label="检索成分或成员词" placeholder="检索成分或成员词，如电、原子" style="width:100%;padding:6px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:5px"><label for="formPosition" style="display:block;margin:8px 0 4px">成分位置</label><select id="formPosition" aria-label="成分位置"><option value="词首">前位（词首）</option><option value="词尾">后位（词尾）</option><option value="全部">前位与后位</option></select><p class="note" id="formSummary"></p><div class="cand-list" id="candList"></div><div class="row"><button id="formPrev">上一页</button><span id="formPageLabel"></span><button id="formNext">下一页</button></div>
+      <div class="form-selection-bar"><span id="formSelectionCount">已选 0 词</span><button id="formAddSelection" disabled>加入备课清单</button> <button id="formClearSelection" disabled>清空选择</button></div><div class="note" style="margin-top:6px">点击词语查看详情；展开词群可翻页选词，单独小图仅显示本页成员。</div>
     </div>
 </details>
-<details class="relation-group"><summary>意义层 · 近义、反义</summary><div class="sec"><h3>近义</h3><p class="note">按《同义词词林（扩展版）》的同义词段查询。</p>
+<details class="relation-group"><summary>意义层 · 近义、反义</summary><div class="sec"><h3>近义</h3><label class="chk"><input type="checkbox" id="cilinEnabled" checked><span class="sw" style="background:#a78bfa"></span>图中显示近义关系</label><p class="note">按《同义词词林（扩展版）》的同义词段查询。</p>
 <div class="row"><select id="cilinView"><option value="semantic">近义词视图</option><option value="antonym">反义词视图</option><option value="combined" selected>综合关联视图</option></select></div>
 <div class="row"><span>最多显示近义词</span><select id="cilinLimit"><option>8</option><option>16</option><option>32</option></select></div>
 <div class="cilin-examples"><button data-cilin-example="温度">温度</button><button data-cilin-example="研究">研究</button><button data-cilin-example="计算">计算</button><button data-cilin-example="增加">增加</button><button data-cilin-example="减少">减少</button><button data-cilin-example="表示">表示</button></div><p class="cilin-foot">紫色连线表示近义关系。</p></div>
     <div class="sec" id="antonymPanel">
       <h3>反义</h3>
-      <label class="chk"><input type="checkbox" id="antonymEnabled" checked><span class="sw" style="background:#fb7185"></span>查询时显示反义关系</label>
+      <label class="chk"><input type="checkbox" id="antonymEnabled" checked><span class="sw" style="background:#fb7185"></span>图中显示反义关系</label>
       <div class="row"><span>最多显示</span><select id="antonymLimit" aria-label="最多显示反义词"><option>8</option><option>16</option><option>32</option></select></div>
       <p class="note" id="antonymSummary"></p>
       <div class="cilin-examples"><button data-antonym-example="增加">增加</button><button data-antonym-example="升高">升高</button><button data-antonym-example="运动">运动</button><button data-antonym-example="膨胀">膨胀</button><button data-antonym-example="正确">正确</button></div>
@@ -215,7 +216,7 @@ button:hover{border-color:var(--cyan);color:var(--cyan)}
     </div>
 </details>
     <div class="sec">
-      <h3>显示控制</h3><label class="chk"><input type="checkbox" id="lyTheme" checked><span class="sw" style="background:var(--cyan)"></span>显示学科连接</label>
+      <h3>显示控制</h3><label class="chk"><input type="checkbox" id="lyTheme"><span class="sw" style="background:var(--cyan)"></span>显示学科连接</label>
       <label class="chk"><input type="checkbox" id="edgeLabel">显示关系边标签</label>
       <label class="chk"><input type="checkbox" id="showAll">显示全部词（含功能词）</label>
       <div class="row">
@@ -235,7 +236,7 @@ button:hover{border-color:var(--cyan);color:var(--cyan)}
     </div>
     <div class="sec">
       <h3>关系类型说明</h3>
-      <div class="legend-line"><span class="dot" style="background:var(--amber)"></span>同素词群节点：按共同词首或词尾组织</div>
+      <div class="legend-line"><span class="dot" style="background:var(--amber)"></span>共同字形词群节点：按相同词首或词尾组织</div>
       <div class="legend-line"><span class="sq" style="background:var(--cyan)"></span>主题节点：学科主题及其核心词</div>
       <div class="legend-line"><span class="dot" style="background:var(--blue)"></span>词节点：颜色表示词汇等级，大小表示出现频次</div>
       <div class="legend-line"><i style="border-color:rgba(79,142,247,.45)"></i>词群连接：共同成分 → 成员词</div>
@@ -287,7 +288,7 @@ const STOP = new Set(['的','了','是','在','和','与','中','上','下','不
 const POS_CN = {"a": "形容词", "b": "区别词", "c": "连词", "d": "副词", "e": "叹词", "h": "前缀（原标注类别）", "i": "成语或惯用语", "j": "简称", "k": "后缀（原标注类别）", "m": "数词", "n": "普通名词", "nd": "方位名词", "nh": "人名", "ni": "机构名", "nl": "处所名词", "ns": "地名", "nt": "时间名词", "nz": "其他专名", "p": "介词", "q": "量词", "r": "代词", "u": "助词", "v": "动词", "ws": "外文字符串"};
 
 const state = {
-  lyFam:true, lyTheme:true, lyCol:false, lyCo:false, lyCand:true,
+  lyFam:true, lyTheme:false, lyCol:false, lyCo:false, lyCand:true,
   edgeLabel:false, showAll:false, minFreq:30,
   themes:new Set(Object.keys(DATA.themeTags)),
   lesson:'全部', collapsedFams:new Set(),
@@ -342,6 +343,7 @@ const C = {
 function sizeOf(freq){ return 6 + Math.sqrt(freq) * 2.4; }
 
 function buildGraph(chartW, chartH){
+  if(!state.focus)return {nodes:[],edges:[]};
   const vis = visibleWords();
   const nodes = [], edges = [];
 
@@ -366,7 +368,7 @@ function buildGraph(chartW, chartH){
   }
 
   /* --- 词族骨架层（检索星型模式强制显示） --- */
-  if(state.lyFam || isFocus){
+  if(state.lyFam && state.lyCand){
     DATA.families.forEach((f, i) => {
       const collapsed = !isFocus && state.collapsedFams.has(i);
       const members = f.w.filter(m => vis.has(m) && !collapsed);
@@ -397,10 +399,10 @@ function buildGraph(chartW, chartH){
   }
 
   /* --- 主题地图层（检索星型模式隐藏，保持子图纯净） --- */
-  if(state.lyTheme && !isFocus){
+  if(state.lyTheme){
     for(const t of Object.keys(DATA.themeTags)){
       if(!state.themes.has(t)) continue;
-      const core = (DATA.themeCore[t]||[]).filter(x => vis.has(x[0]));
+      const core = isFocus ? ((wordIndex.get(state.focus.word)[6]||'').split('；').includes(t)?[[state.focus.word]]:[]) : (DATA.themeCore[t]||[]).filter(x => vis.has(x[0]));
       if(!core.length) continue;
       nodes.push({
         id:'t:'+t, name:t, category:2, symbol:'roundRect', symbolSize:34,
@@ -417,7 +419,7 @@ function buildGraph(chartW, chartH){
   }
 
   /* --- 二元搭配增强层；较长结构由 collocations-ui.js 补充 --- */
-  if(state.lyCol || isFocus){
+  if(state.lyCol){
     for(const c of DATA.collocations){
       if(!isCollocationVisible(c)) continue;
       const [type, w1, w2, freq, sent, lesson] = c;
@@ -432,13 +434,13 @@ function buildGraph(chartW, chartH){
   }
 
   /* --- 共现增强层（检索星型模式强制显示） --- */
-  if(state.lyCo || isFocus){
+  if(state.lyCo){
     for(const c of DATA.cooccurrences){
       const [w1, w2, freq, pmi, lesson, sent] = c;
       if(!vis.has(w1) || !vis.has(w2)) continue;
       edges.push({source:'w:'+w1, target:'w:'+w2,
         lineStyle:{color:C.coEdge, width:isFocus?1.2:.6, curveness:.12},
-        edgeLabel:'有向共现'+freq, sent:sent, lesson:lesson, frequency:freq, textbook_count:c[7], lesson_count:c[3], symbol:['none','arrow'], symbolSize:[0,6],
+        edgeLabel:'共现：'+w1+'→'+w2+'（'+freq+'次）', sent:sent, lesson:lesson, frequency:freq, textbook_count:c[7], lesson_count:c[3], symbol:['none','arrow'], symbolSize:[0,6],
         label: isFocus ? {show:true, formatter:'共现', fontSize:9, color:'#94a3b8'} : undefined});
     }
   }
@@ -449,7 +451,7 @@ function buildGraph(chartW, chartH){
 let chart = null;
 function render(){
   const {nodes, edges} = buildGraph(chart.getWidth(), chart.getHeight());
-  let structureView = {};
+  let structureView = state.morSenseFocus?{left:30,right:chart.getWidth()>850?440:30,top:40,bottom:40}:{};
   if(state.structureFocus){
     const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
     const spanX = Math.max(...xs)-Math.min(...xs), spanY = Math.max(...ys)-Math.min(...ys);
@@ -497,7 +499,7 @@ function render(){
       roam:true, draggable:true,
       categories:[{name:'词'},{name:'词族'},{name:'主题'},{name:'搭配结构'}],
       circular: state.focus ? {rotateLabel:true} : undefined,
-      force: state.focus || state.structureFocus ? undefined
+      force: state.morSenseFocus ? {repulsion:500,edgeLength:160,gravity:.05} : state.focus || state.structureFocus ? undefined
                           : {repulsion: nodes.length > 450 ? 200 : 110,
                              gravity: .06, edgeLength:[25, 90], friction:.25, initLayout:'circular'},
       emphasis:{
@@ -514,6 +516,7 @@ function render(){
 }
 
 function updateStats(n, e){
+  const hint=document.getElementById('graphStartHint');if(hint)hint.hidden=n>0;
   document.getElementById('stats').innerHTML =
     `<span class="stat"><b>${DATA.words.length}</b>收录词</span>` +
     `<span class="stat"><b>${DATA.families.length}</b>词形组</span>` +
@@ -537,18 +540,16 @@ function collectRelations(w){
     rel.familyMembers = rel.family.w.slice()
       .sort((a,b) => ((wordIndex.get(b)||[])[5]||0) - ((wordIndex.get(a)||[])[5]||0));
   }
-  for(const c of DATA.cooccurrences){
-    if(rel.cooc.length >= 5) break;
-    if(c[0]===w) rel.cooc.push([c[1], c[2]]);
-    if(rel.cooc.length < 5 && c[1]===w) rel.cooc.push([c[0], c[2]]);
-  }
+  const incoming=[],outgoing=[];
+  for(const c of DATA.cooccurrences){if(c[1]===w)incoming.push(c);if(c[0]===w)outgoing.push(c);}
+  rel.cooc=[...incoming.sort((a,b)=>b[2]-a[2]).slice(0,5),...outgoing.sort((a,b)=>b[2]-a[2]).slice(0,5)];
   return rel;
 }
 function relBlockHtml(w){
   const rel = collectRelations(w);
-  const empty = !rel.colloc.length && !rel.family && !rel.cooc.length;
-  let h = `<div class="relblock"><h3>关系搭配 <span class="dimhint">（点击条目定位）</span></h3>`;
-  if(empty){ h += `<div style="color:var(--dim);font-size:12px">该词暂无搭配/词族/共现记录</div>`; h += '</div>'; return h; }
+  const empty = !rel.colloc.length && !rel.cooc.length;
+  let h = `<div class="relblock"><h3>搭配与共现 <span class="dimhint">（点击条目定位）</span></h3>`;
+  if(empty)return '';
   if(rel.colloc.length){
     for(const t of COLLOCATION_TYPES){
       const pairs = rel.colloc.filter(p => p[0]===t);
@@ -560,16 +561,11 @@ function relBlockHtml(w){
       h += `</div>`;
     }
   }
-  if(rel.family){
-    h += `<div class="relsec"><span class="relsec-tag" style="border-color:${C.fam};color:#fde68a">词族</span><b>${escapeHtml(rel.family.n)}</b>：`;
-    h += rel.familyMembers.slice(0,12).map(m => `<span class="relit" data-w="${escapeHtml(m)}">${escapeHtml(m)}</span>`).join('，');
-    if(rel.familyMembers.length > 12) h += `<span style="color:#47607d">… 共 ${rel.familyMembers.length} 个</span>`;
-    h += `</div>`;
-  }
   if(rel.cooc.length){
-    h += `<div class="relsec"><span class="relsec-tag" style="border-color:${C.coEdge};color:#94a3b8">共现</span>`;
-    h += rel.cooc.map(p => `<span class="relit" data-w="${escapeHtml(p[0])}">${escapeHtml(p[0])}</span><span style="color:#47607d">×${p[1]}</span>`).join('，');
-    h += `</div>`;
+    for(const [label,rows] of [['前接词（前词 → '+w+'）',rel.cooc.filter(c=>c[1]===w)],['后接词（'+w+' → 后词）',rel.cooc.filter(c=>c[0]===w)]]){
+      if(!rows.length)continue;
+      h+='<div class="cooc-direction"><h4>'+escapeHtml(label)+'</h4>'+rows.map(c=>'<div><button class="relit" data-w="'+escapeHtml(c[0])+'">'+escapeHtml(c[0])+'</button> → <button class="relit" data-w="'+escapeHtml(c[1])+'">'+escapeHtml(c[1])+'</button><small>　共现'+c[2]+'次</small></div>').join('')+'</div>';
+    }
   }
   h += '</div>';
   return h;
@@ -594,13 +590,11 @@ function showDetail(w, withRel){
     </div>
     `;
   if(r[3] && !/暂未|未接入|待补|^—$/.test(r[3])) html += `<div class="kv"><b>释义</b><div class="body">${escapeHtml(r[3])}</div></div>`;
-  html += `<div class="kv"><b>教材例句</b><div class="body">${escapeHtml(r[10]||'—')}</div></div>`;
-  if(DATA.legacyDefinitions[w]) html += `<details class="kv"><summary>旧站释义附注（来源待核）</summary>${escapeHtml(DATA.legacyDefinitions[w])}</details>`;
+  if(r[10])html += `<div class="kv"><b>教材例句</b><div class="body">${escapeHtml(r[10])}</div></div>`;
+
   if(withRel) html += relBlockHtml(w);   // 检索模式：关系清单置顶
-  html += `<div class="kv"><b>主题</b><div class="body">${r[6].split('；').filter(Boolean).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')||'—'}</div></div>
-    <div class="kv"><b>同素词群</b><div class="body">${escapeHtml(r[7]||'—')}</div></div>
-    <div class="kv"><b>搭配示例</b><div class="body">${escapeHtml(r[8]||'—')}</div></div>
-    <div class="kv"><b>例句出处</b><div class="body" style="font-size:11.5px">${escapeHtml(r[9]||'—')}</div></div>`;
+  if(r[6])html += `<div class="kv"><b>学科</b><div class="body">${r[6].split('；').filter(Boolean).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`;
+  if(r[9])html += `<div class="kv"><b>例句出处</b><div class="body">${escapeHtml(r[9])}</div></div>`;
   if(sents.length){
     html += `<div class="kv"><b>关系例句</b>`;
     for(const [lab, sent, lesson] of sents.slice(0,3)){
@@ -608,7 +602,7 @@ function showDetail(w, withRel){
     }
     html += `</div>`;
   }
-  html += recBlockHtml(w);   // 按关联依据展示推荐词
+
   document.getElementById('detailBody').innerHTML = html;
   document.getElementById('detail').classList.add('open');
 }
@@ -759,39 +753,6 @@ function bindSearch(){
   });
 }
 
-/* ================= 推荐学习 ================= */
-function recFor(w){
-  const related = [];
-  const add = (peer, label, priority, evidenceCount = 0) => {
-    if(peer === w || isFunc(peer)) return;
-    related.push({w:peer, label, priority, evidenceCount});
-  };
-  for(const [type, a, b, count, , , status] of DATA.collocations){
-    const peer = a === w ? b : (b === w ? a : null);
-    if(peer) add(peer, `${type}搭配 · ${collocationStatusLabel(status)}`, status === '已编制例证' ? 3 : 2, count);
-  }
-  for(const family of DATA.families){
-    if(!family.w.includes(w)) continue;
-    for(const peer of family.w) add(peer, `共享词形 · ${family.n}`, 1);
-  }
-  related.sort((a,b) => b.priority - a.priority || b.evidenceCount - a.evidenceCount || a.w.localeCompare(b.w,'zh'));
-  const seen = new Set();
-  return related.filter(r => {
-    if(seen.has(r.w)) return false;
-    seen.add(r.w);
-    return true;
-  }).slice(0, 5);
-}
-function recBlockHtml(w){
-  const recs = recFor(w);
-  let h = '<div class="relblock"><h3>推荐学习 <span class="dimhint">（按关联依据，点击词语查看）</span></h3>';
-  if(!recs.length) return h + '<p class="note">暂无基于搭配或共享词形的推荐。</p></div>';
-  for(const r of recs){
-    h += `<div class="recsec"><span class="recit" data-w="${escapeHtml(r.w)}">${escapeHtml(r.w)}</span>` +
-         `<span class="recwhy"><span class="reclab">${escapeHtml(r.label)}</span></span></div>`;
-  }
-  return h + '</div>';
-}
 
 /* ================= 词形观察面板 ================= */
 function showCandidateCard(cand, fam){
@@ -953,22 +914,25 @@ function init(){
 window.addEventListener('resize', () => { if(chart) chart.resize(); });
 </script>
 <script src="cilin-data.js?v=boundary-r2-20261126"></script>
-<script src="cilin-ui.js?v=labels-20261126-cilin-context4"></script>
+<script src="cilin-ui.js?v=publish-20261207"></script>
 <script src="collocation-structures.js?v=nine-types-20261125"></script>
 <script src="pv-reviewed-examples.js?v=pv-reviewed-20261127"></script>
 <script src="conjunction-candidates.js?v=outline-conj-20261127"></script>
 <script src="full-six-collocations.js?v=full-six-20261127"></script>
-<script src="collocations-ui.js?v=full-six-20261127"></script>
+<script src="collocations-ui.js?v=publish-20261207"></script>
 <script src="boundary-sync.js?v=layers-20261127"></script>
 <script src="antonym-data.js?v=20261126"></script>
-<script src="antonym-ui.js?v=20261126-labels"></script>
+<script src="antonym-ui.js?v=publish-20261207"></script>
 <script src="full-form-groups.js?v=full-forms-20261127"></script>
-<script src="full-form-ui.js?v=groups-readable-20261127"></script>
-<script src="focus-display.js?v=groups-readable-focus-render-fix-20261127"></script>
+<script src="full-form-ui.js?v=publish-20261207"></script>
+<script src="focus-display.js?v=publish-20261207"></script>
 <script src="theme-light.js?v=word-level-colors-20261127"></script>
-<script src="teacher-workbench.js?v=expansion-component-20261128"></script>
+<script src="teacher-workbench.js?v=publish-20261207"></script>
 <script src="morpheme-senses-data.js?v=20261202"></script>
-<script src="morpheme-senses-ui.js?v=20261202"></script>
+<script src="morpheme-senses-ui.js?v=publish-20261207"></script>
+<script src="graph-navigation.js?v=publish-20261207"></script>
+<script src="relation-browser.js?v=publish-20261207"></script>
+<script src="graph-overview.js?v=publish-20261207"></script>
 <script>boot();
 </script>
 </body>
